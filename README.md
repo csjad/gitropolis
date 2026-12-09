@@ -58,13 +58,13 @@ Click any building for its path, lines, commits, churn, first and last change, a
 
 ![details](docs/screenshots/detail.png)
 
-Search (`/`) jumps straight to a file. `Esc` closes the panel. The timeline is draggable; the play button animates it.
+Search (`/`) finds a file by path, and clicking a result flies the camera to it. `Esc` closes the panel. The timeline is draggable; the play button animates it.
 
 ## A bigger city
 
 ![dify](docs/screenshots/dify.png)
 
-Dify — 13,122 commits, 13,799 files, 2.5M lines. Analysed and laid out in 49 seconds on a laptop; rendered as a single instanced draw call.
+Dify — 13,122 commits, 13,799 files, 2.5M lines. About a minute of analysis on a laptop; rendered as a single instanced draw call.
 
 ## How it works
 
@@ -110,3 +110,4 @@ Layout lives in `gitropolis/layout.py`, history parsing in `gitropolis/gitlog.py
 ## License
 
 MIT
+
