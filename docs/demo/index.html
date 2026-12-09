@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>gitropolis — a repository, as a city</title>
+<meta name="description" content="Fly through your git repository. Every file is a building, every district a directory." />
+<link rel="stylesheet" href="./style.css" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2308090b'/%3E%3Cpath d='M6 26V14h5v12H6zm7 0V8h6v18h-6zm8 0v-8h5v8h-5z' fill='%23e0a75e'/%3E%3C/svg%3E" />
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<header class="hud">
+  <div class="title">
+    <span id="repo-name">repository</span><span class="dot">.</span>
+  </div>
+  <div class="stats" id="stats">loading…</div>
+  <div class="meta" id="meta"></div>
+</header>
+
+<div class="search">
+  <input id="search" type="text" placeholder="Find a file…" autocomplete="off" spellcheck="false" />
+  <div id="results" class="results"></div>
+</div>
+
+<aside id="panel" class="panel" hidden>
+  <button class="close" id="panel-close" aria-label="Close">×</button>
+  <div class="panel-lang" id="panel-lang"></div>
+  <h2 id="panel-path"></h2>
+  <dl id="panel-facts"></dl>
+</aside>
+
+<div id="tooltip" class="tooltip" hidden></div>
+
+<footer class="dock">
+  <button id="play" class="play" aria-label="Play history">
+    <svg viewBox="0 0 12 12" width="12" height="12"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>
+  </button>
+  <div class="timeline">
+    <div class="timeline-head">
+      <span id="date-label">—</span>
+      <span id="growth-label" class="muted"></span>
+    </div>
+    <input id="time" type="range" min="0" max="1000" value="1000" />
+  </div>
+  <button id="reset" class="ghost" title="Reset view">Reset</button>
+</footer>
+
+<div class="hint">drag to orbit · scroll to zoom · click a building</div>
+
+<div id="legend" class="legend"></div>
+
+<div id="loading" class="loading"><span>building the city</span></div>
+
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js" } }
+</script>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
