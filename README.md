@@ -7,7 +7,7 @@
 **Your git repository, as a city you can fly through.**
 
 [![check](https://github.com/csjad/gitropolis/actions/workflows/check.yml/badge.svg)](https://github.com/csjad/gitropolis/actions/workflows/check.yml)
-![python](https://img.shields.io/badge/python-3.9%2B-4d7ea8)
+![python](https://img.shields.io/badge/python-3.10%2B-4d7ea8)
 ![dependencies](https://img.shields.io/badge/dependencies-none-6a6e75)
 ![license](https://img.shields.io/badge/license-MIT-e0a75e)
 
@@ -27,7 +27,7 @@ cd gitropolis
 python -m gitropolis serve /path/to/your/repo
 ```
 
-That is the whole install. Python 3.9+, git, and no third-party packages — Three.js is vendored, nothing is fetched at runtime, and it works offline. `serve` builds the city into a temp folder, starts a local server and opens your browser.
+That is the whole install. Python 3.10+, git, and no third-party packages — Three.js is vendored, nothing is fetched at runtime, and it works offline. `serve` builds the city into a temp folder, starts a local server and opens your browser.
 
 To keep a copy:
 

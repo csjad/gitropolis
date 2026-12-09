@@ -7,7 +7,7 @@ name = "gitropolis"
 version = "0.1.0"
 description = "Turn a git repository into a 3D city you can fly through."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "csjad" }]
 keywords = ["git", "visualization", "three.js", "3d", "codebase", "cli"]
