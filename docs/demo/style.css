@@ -180,7 +180,8 @@ html, body {
   font-weight: 500;
   line-height: 1.55;
   color: #e7eaef;
-  word-break: break-all;
+  word-break: normal;
+  overflow-wrap: anywhere;
 }
 
 .panel dl {
@@ -350,17 +351,156 @@ input[type="range"]::-moz-range-thumb {
 }
 .loading.done { opacity: 0; pointer-events: none; }
 
+/* ---------- paper theme ---------- */
+
+body.theme-paper {
+  --bg: #f0ece3;
+  --ink: #26231e;
+  --dim: #6f675c;
+  --line: rgba(38, 35, 30, 0.18);
+  --line-soft: rgba(38, 35, 30, 0.09);
+  --panel: rgba(244, 240, 232, 0.82);
+  background: #f0ece3;
+  color: #26231e;
+}
+body.theme-paper .loading { background: #f0ece3; color: #7a7266; }
+body.theme-paper .stats b { color: #3b372f; }
+body.theme-paper .meta { color: #8b8377; }
+body.theme-paper .title { color: #26231e; }
+body.theme-paper .search input { background: rgba(255, 253, 248, 0.7); color: #26231e; }
+body.theme-paper .search input::placeholder { color: #8f8779; }
+body.theme-paper .result { color: #4a443b; }
+body.theme-paper .result:hover { background: #e7e1d5; color: #1f1c18; }
+body.theme-paper .results { background: rgba(246, 242, 234, 0.96); }
+body.theme-paper .legend { color: #7c7367; }
+body.theme-paper .hint { color: #8b8377; }
+body.theme-paper .dock,
+body.theme-paper .panel { border-color: rgba(38, 35, 30, 0.16); }
+body.theme-paper .panel h2 { color: #26231e; }
+body.theme-paper .panel dd { color: #3f3a32; }
+body.theme-paper #date-label { color: #3f3a32; }
+body.theme-paper #growth-label { color: #8b8377; }
+body.theme-paper .play { color: #3f3a32; border-color: rgba(38, 35, 30, 0.22); }
+body.theme-paper .ghost { color: #5c554a; border-color: rgba(38, 35, 30, 0.22); }
+
+/* ---------- poster ---------- */
+
+.poster {
+  position: fixed;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+  color: #26231e;
+}
+.poster[hidden] { display: none; }
+
+.poster::after {
+  content: ";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(120% 95% at 54% 46%, rgba(0,0,0,0) 50%, rgba(70,58,40,0.11) 100%);
+}
+
+.poster-frame {
+  position: absolute;
+  inset: 26px;
+  border: 1px solid rgba(38, 35, 30, 0.22);
+}
+
+.poster-head {
+  position: absolute;
+  left: 58px;
+  top: 54px;
+  max-width: 58%;
+}
+
+.poster-kicker {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(38, 35, 30, 0.52);
+  margin-bottom: 16px;
+}
+
+.poster h1 {
+  margin: 0;
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font-weight: 400;
+  font-size: 62px;
+  line-height: 0.96;
+  letter-spacing: -0.028em;
+}
+
+.poster-stats {
+  margin-top: 16px;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.7;
+  letter-spacing: 0.02em;
+  color: rgba(38, 35, 30, 0.66);
+  font-variant-numeric: tabular-nums;
+}
+
+.poster-foot {
+  position: absolute;
+  left: 58px;
+  right: 58px;
+  bottom: 54px;
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(38, 35, 30, 0.46);
+}
+
+body.poster-mode .hud,
+body.poster-mode .search,
+body.poster-mode .dock,
+body.poster-mode .hint,
+body.poster-mode .legend,
+body.poster-mode .panel,
+body.poster-mode .tooltip { display: none !important; }
+
 @media (max-width: 760px) {
-  .hud { top: 18px; left: 18px; }
-  .search { top: 88px; left: 18px; right: 18px; width: auto; }
+  .poster-head { left: 28px; top: 30px; max-width: calc(100% - 56px); }
+  .poster h1 { font-size: 40px; }
+  .poster-foot { left: 28px; right: 28px; bottom: 30px; font-size: 8.5px; }
+  .poster-frame { inset: 14px; }
+}
+
+@media (max-width: 1400px) {
+  .hint { display: none; }
+}
+
+@media (max-width: 760px) {
+  .hud { top: 18px; left: 18px; right: 18px; }
+  .title { font-size: 17px; }
+  .stats { font-size: 10.5px; margin-top: 5px; }
+  .meta { font-size: 9.5px; }
+  .search { top: 92px; left: 18px; right: 18px; width: auto; }
   .legend { display: none; }
-  .dock { width: calc(100vw - 24px); bottom: 12px; }
+  .dock {
+    width: calc(100vw - 20px);
+    bottom: 10px;
+    gap: 9px;
+    padding: 8px 10px;
+  }
+  .play { width: 26px; height: 26px; }
+  .ghost { font-size: 9.5px; padding: 5px 7px; }
+  #reset { display: none; }
+  .timeline-head { font-size: 9.5px; margin-bottom: 4px; }
+  #growth-label { display: none; }
   .hint { display: none; }
   .panel {
     top: auto;
     left: 12px;
     right: 12px;
-    bottom: 84px;
+    bottom: 72px;
     width: auto;
     max-height: 46vh;
   }

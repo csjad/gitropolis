@@ -53,11 +53,25 @@
     <input id="time" type="range" min="0" max="1000" value="1000" />
   </div>
   <button id="reset" class="ghost" title="Reset view">Reset</button>
+  <button id="poster-btn" class="ghost" title="Open the print view">Poster</button>
 </footer>
 
 <div class="hint">drag to orbit · scroll to zoom · click a building</div>
 
 <div id="legend" class="legend"></div>
+
+<section id="poster" class="poster" hidden>
+  <div class="poster-frame"></div>
+  <div class="poster-head">
+    <div class="poster-kicker">a repository, as a city</div>
+    <h1 id="poster-name">repository</h1>
+    <div id="poster-stats" class="poster-stats"></div>
+  </div>
+  <div class="poster-foot">
+    <span id="poster-caption">built with gitropolis</span>
+    <span id="poster-date"></span>
+  </div>
+</section>
 
 <div id="loading" class="loading"><span>building the city</span></div>
 

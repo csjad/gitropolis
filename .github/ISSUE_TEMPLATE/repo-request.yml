@@ -1,0 +1,23 @@
+name: Repository request
+description: Ask for a gitropolis portrait of your repository
+title: "[repo] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Public repositories work best — the city is built from `git log`, so a cloneable URL is all I need.
+        Private repositories are possible too: the build is local and `city.json` only holds paths, line counts and commit metadata.
+  - type: input
+    id: repo
+    attributes:
+      label: Repository URL
+      placeholder: https://github.com/owner/name
+    validations:
+      required: true
+  - type: textarea
+    id: note
+    attributes:
+      label: Anything worth knowing?
+      description: What should the portrait show — the whole history, one big refactor, a language mix?
+    validations:
+      required: false

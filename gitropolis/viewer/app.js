@@ -5,6 +5,68 @@ const params = new URLSearchParams(location.search);
 const LOW = params.get('quality') === 'low';
 const $ = (id) => document.getElementById(id);
 
+/* Two lighting rigs share one scene. "night" is the interactive default; "paper"
+   is the print version — warm stock, long shadows, no grid, so the city reads as
+   a physical model photographed on a table rather than a game viewport. */
+const THEME_NAME = params.get('theme') === 'night' ? 'night' : 'paper';
+const POSTER = params.get('poster') === '1';
+const CAPTION = params.get('caption') || 'each building is a file · height is lines of code';
+const THEME = THEME_NAME === 'paper' ? {
+  bg: 0xf0ece3,
+  fog: 0xf0ece3,
+  fogDensity: 0.0018,
+  ground: 0xe9e4d9,
+  plate: 0xe2dccf,
+  grid: null,
+  hemiSky: 0xfff8ec,
+  hemiGround: 0x7d7568,
+  hemiIntensity: 0.62,
+  sun: 0xfff4e2,
+  sunIntensity: 2.55,
+  fill: 0xd6dfeb,
+  fillIntensity: 0.42,
+  shadowBias: -0.00015,
+  shadowNormalBias: 0.02,
+  aoFrom: 0.74,
+  aoSpan: 3.0,
+  topGain: 1.06,
+  sat: 0.07,
+  light: 0.55,
+  lightJitter: 0.06,
+  colorGain: 1.0,
+  exposure: 1.0,
+  fov: 34,
+  distance: 1.88,
+  accent: 0xb06a3a,
+} : {
+  bg: 0x07080a,
+  fog: 0x0b0d11,
+  fogDensity: 0.0032,
+  ground: 0x0d0f13,
+  plate: 0x0b0d10,
+  grid: 0x1c2027,
+  hemiSky: 0x9db2d0,
+  hemiGround: 0x17191d,
+  hemiIntensity: 0.55,
+  sun: 0xfff2e0,
+  sunIntensity: 1.95,
+  fill: 0x5b7aa8,
+  fillIntensity: 0.55,
+  shadowBias: -0.0004,
+  shadowNormalBias: 0.08,
+  aoFrom: 0.52,
+  aoSpan: 2.4,
+  topGain: 1.16,
+  sat: 0.3,
+  light: 0.4,
+  lightJitter: 0.05,
+  colorGain: 0.95,
+  exposure: 1.02,
+  fov: 40,
+  distance: 1.64,
+  accent: 0xe0a75e,
+};
+
 const state = {
   data: null,
   buildings: [],
@@ -30,19 +92,20 @@ const dateOf = (ts) => {
 /* ------------------------------------------------------------------ scene */
 
 const canvas = $('scene');
+if (THEME_NAME === 'paper') document.body.classList.add('theme-paper');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, LOW ? 1 : 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.02;
+renderer.toneMappingExposure = THEME.exposure;
 renderer.shadowMap.enabled = !LOW;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THEME_NAME === 'paper' ? THREE.VSMShadowMap : THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
-const BG = new THREE.Color(0x07080a);
+const BG = new THREE.Color(THEME.bg);
 scene.background = BG;
 
-const camera = new THREE.PerspectiveCamera(40, 1, 0.5, 5000);
+const camera = new THREE.PerspectiveCamera(THEME.fov, 1, 0.5, 5000);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
@@ -55,6 +118,9 @@ controls.zoomSpeed = 0.9;
 /* ---------------------------------------------------------------- loading */
 
 function windowShader(material) {
+  const aoFrom = THEME.aoFrom.toFixed(3);
+  const aoSpan = THEME.aoSpan.toFixed(3);
+  const topGain = THEME.topGain.toFixed(3);
   material.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vGpWorld;\nvarying vec3 vGpNormal;')
@@ -70,8 +136,8 @@ function windowShader(material) {
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vGpWorld;\nvarying vec3 vGpNormal;')
       .replace('#include <color_fragment>', `#include <color_fragment>
-        diffuseColor.rgb *= mix(0.52, 1.0, smoothstep(0.0, 2.4, vGpWorld.y));
-        if (vGpNormal.y > 0.5) diffuseColor.rgb *= 1.16;`);
+        diffuseColor.rgb *= mix(${aoFrom}, 1.0, smoothstep(0.0, ${aoSpan}, vGpWorld.y));
+        if (vGpNormal.y > 0.5) diffuseColor.rgb *= ${topGain};`);
   };
 }
 
@@ -89,10 +155,30 @@ async function boot() {
   $('stats').innerHTML = `<b>${fmt.format(data.commits)}</b> commits · <b>${fmt.format(data.files)}</b> files · <b>${fmt.format(data.loc)}</b> lines`;
   $('meta').textContent = `${data.branch} @ ${data.head} · built ${dateOf(data.generated)}`;
 
+  if (THEME_NAME === 'paper') document.body.classList.add('theme-paper');
+  if (POSTER) {
+    document.body.classList.add('poster-mode');
+    $('poster').hidden = false;
+    $('poster-name').textContent = data.name;
+    $('poster-stats').innerHTML = [
+      `${fmt.format(data.commits)} commits`,
+      `${fmt.format(data.files)} files`,
+      `${fmt.format(data.loc)} lines`,
+      `${data.languages.length} languages`,
+    ].join('<br>');
+    $('poster-caption').textContent = CAPTION;
+    $('poster-date').textContent = `${data.branch} @ ${data.head} · ${dateOf(data.last_commit)}`;
+  }
+
   buildWorld(data);
   renderLegend(data);
   wireUI(data);
-  scheduleIntro();
+  if (POSTER) {
+    state.introDone = true;
+    setTime(state.maxT);
+  } else {
+    scheduleIntro();
+  }
 
   const tParam = parseFloat(params.get('t'));
   if (!Number.isNaN(tParam)) {
@@ -117,20 +203,20 @@ function buildWorld(data) {
   extent = Math.max(maxX - minX, maxZ - minZ, 1);
   center.set((minX + maxX) / 2, 0, (minZ + maxZ) / 2);
 
-  const fogDensity = LOW ? 0.0024 : 0.0032;
-  scene.fog = new THREE.FogExp2(0x0b0d11, fogDensity * (120 / extent));
+  const fogDensity = LOW ? THEME.fogDensity * 0.75 : THEME.fogDensity;
+  scene.fog = new THREE.FogExp2(THEME.fog, fogDensity * (120 / extent));
 
   /* lights */
-  const hemi = new THREE.HemisphereLight(0x9db2d0, 0x17191d, 0.55);
+  const hemi = new THREE.HemisphereLight(THEME.hemiSky, THEME.hemiGround, THEME.hemiIntensity);
   scene.add(hemi);
 
-  const sun = new THREE.DirectionalLight(0xfff2e0, 1.95);
+  const sun = new THREE.DirectionalLight(THEME.sun, THEME.sunIntensity);
   sun.position.set(center.x - extent * 0.62, extent * 0.92, center.z + extent * 0.42);
   sun.target.position.set(center.x, 0, center.z);
   scene.add(sun.target);
   if (!LOW) {
     sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.mapSize.set(4096, 4096);
     const s = extent * 0.78;
     sun.shadow.camera.left = -s;
     sun.shadow.camera.right = s;
@@ -138,36 +224,39 @@ function buildWorld(data) {
     sun.shadow.camera.bottom = -s;
     sun.shadow.camera.near = 1;
     sun.shadow.camera.far = extent * 3.2;
-    sun.shadow.bias = -0.0004;
-    sun.shadow.normalBias = 0.08;
+    sun.shadow.bias = THEME.shadowBias;
+    sun.shadow.normalBias = THEME.shadowNormalBias;
+    if (THEME_NAME === 'paper') { sun.shadow.radius = 5; sun.shadow.blurSamples = 10; }
     sun.shadow.camera.updateProjectionMatrix();
   }
   scene.add(sun);
 
-  const fill = new THREE.DirectionalLight(0x5b7aa8, 0.55);
+  const fill = new THREE.DirectionalLight(THEME.fill, THEME.fillIntensity);
   fill.position.set(center.x + extent * 0.6, extent * 0.35, center.z - extent * 0.45);
   scene.add(fill);
 
   /* ground */
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(extent * 8, extent * 8),
-    new THREE.MeshStandardMaterial({ color: 0x0d0f13, roughness: 1, metalness: 0 })
+    new THREE.MeshStandardMaterial({ color: THEME.ground, roughness: 1, metalness: 0 })
   );
   ground.rotation.x = -Math.PI / 2;
   ground.position.set(center.x, 0, center.z);
   ground.receiveShadow = true;
   scene.add(ground);
 
-  const grid = new THREE.GridHelper(extent * 3.2, 54, 0x1c2027, 0x131519);
-  grid.position.set(center.x, 0.01, center.z);
-  grid.material.transparent = true;
-  grid.material.opacity = 0.38;
-  scene.add(grid);
+  if (THEME.grid !== null) {
+    const grid = new THREE.GridHelper(extent * 3.2, 54, THEME.grid, 0x131519);
+    grid.position.set(center.x, 0.01, center.z);
+    grid.material.transparent = true;
+    grid.material.opacity = 0.38;
+    scene.add(grid);
+  }
 
   /* district plates */
   if (data.districts && data.districts.length) {
     const plateGeo = new THREE.BoxGeometry(1, 1, 1);
-    const plateMat = new THREE.MeshStandardMaterial({ color: 0x0b0d10, roughness: 1, metalness: 0 });
+    const plateMat = new THREE.MeshStandardMaterial({ color: THEME.plate, roughness: 1, metalness: 0 });
     const plates = new THREE.InstancedMesh(plateGeo, plateMat, data.districts.length);
     const d = new THREE.Object3D();
     data.districts.forEach((dist, i) => {
@@ -210,8 +299,8 @@ function buildWorld(data) {
     color.getHSL(hsl);
     // One shared saturation/lightness band keeps a rainbow palette from
     // turning into confetti; only the hue carries the language.
-    color.setHSL(hsl.h, 0.3, 0.4 + hash01(b.path) * 0.05);
-    b.baseColor = color.clone().multiplyScalar(0.95);
+    color.setHSL(hsl.h, THEME.sat, THEME.light + hash01(b.path) * THEME.lightJitter);
+    b.baseColor = color.clone().multiplyScalar(THEME.colorGain);
     mesh.setColorAt(i, b.baseColor);
   });
 
@@ -252,26 +341,41 @@ function buildWorld(data) {
   }));
   state.hoverLine.visible = false;
   state.selectedLine = new THREE.LineSegments(outlineGeo, new THREE.LineBasicMaterial({
-    color: 0xe0a75e, transparent: true, opacity: 0.95,
+    color: THEME.accent, transparent: true, opacity: 0.95,
   }));
   state.selectedLine.visible = false;
   scene.add(state.hoverLine, state.selectedLine);
 
   /* camera */
   onResize();
-  const home = computeHome();
+  let home = computeHome();
+  if (POSTER) {
+    /* Push the subject right of centre so the title block has room to breathe. */
+    const dir = home.clone().sub(center).normalize();
+    const right = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0)).normalize();
+    const shift = right.multiplyScalar(-extent * 0.12);
+    home.add(shift);
+    state.posterShift = shift;
+  }
   state.home = home;
-  state.homeTarget = center.clone();
-  camera.position.set(
-    center.x + (home.x - center.x) * 1.9,
-    home.y * 1.75,
-    center.z + (home.z - center.z) * 1.9
-  );
-  camera.lookAt(center);
-  controls.target.set(center.x, 2, center.z);
-  controls.update();
-
-  flyTo(home, new THREE.Vector3(center.x, 2, center.z), 2100);
+  state.homeTarget = center.clone().add(state.posterShift || new THREE.Vector3());
+  const target = state.homeTarget.clone();
+  target.y = 2;
+  if (POSTER) {
+    camera.position.copy(home);
+    controls.target.copy(target);
+    controls.update();
+  } else {
+    camera.position.set(
+      center.x + (home.x - center.x) * 1.9,
+      home.y * 1.75,
+      center.z + (home.z - center.z) * 1.9
+    );
+    camera.lookAt(center);
+    controls.target.set(center.x, 2, center.z);
+    controls.update();
+    flyTo(home, target, 2100);
+  }
   setTime(state.maxT);
 }
 
@@ -287,8 +391,8 @@ function hash01(str) {
 function computeHome() {
   // Portrait screens need to pull back, otherwise the city overflows.
   const aspect = Math.max(camera.aspect || 1, 0.35);
-  const boost = aspect < 1 ? Math.pow(1 / aspect, 0.6) : 1;
-  const dist = extent * 1.64 * boost;
+  const boost = aspect < 1 ? Math.pow(1 / aspect, 0.55) : 1;
+  const dist = extent * THEME.distance * boost;
   return new THREE.Vector3(
     center.x + dist * 0.6,
     center.y + dist * 0.47,
@@ -348,7 +452,7 @@ function mutedColor(hex) {
   const c = new THREE.Color(hex);
   const hsl = {};
   c.getHSL(hsl);
-  c.setHSL(hsl.h, 0.3, 0.48);
+  c.setHSL(hsl.h, THEME.sat, THEME_NAME === 'paper' ? 0.6 : 0.48);
   return `#${c.getHexString()}`;
 }
 
@@ -386,14 +490,14 @@ function select(i, focus = false) {
     return;
   }
   const b = state.buildings[i];
-  const c = b.baseColor.clone().lerp(new THREE.Color(0xe0a75e), 0.5);
+  const c = b.baseColor.clone().lerp(new THREE.Color(THEME.accent), 0.55);
   state.mesh.setColorAt(b.index, c);
   state.mesh.instanceColor.needsUpdate = true;
 
   $('panel').hidden = false;
   $('panel-lang').textContent = b.lang;
   $('panel-lang').style.setProperty('--swatch', b.color);
-  $('panel-path').textContent = b.path;
+  $('panel-path').innerHTML = escapeHtml(b.path).replace(/\//g, '/<wbr>');
   $('panel-facts').innerHTML = [
     ['lines', fmt.format(b.loc)],
     ['commits', fmt.format(b.commits)],
@@ -408,7 +512,7 @@ function select(i, focus = false) {
 
   if (focus) {
     const target = new THREE.Vector3(b.x + b.w / 2, b.h * 0.45, b.z + b.d / 2);
-    const dist = Math.max(26, Math.min(95, b.h * 4 + 20));
+    const dist = Math.max(44, Math.min(130, b.h * 5 + 34));
     const dir = new THREE.Vector3(0.66, 0.5, 0.62).normalize();
     flyTo(target.clone().add(dir.multiplyScalar(dist)), target);
   }
@@ -469,6 +573,14 @@ function wireUI(data) {
 
   $('reset').addEventListener('click', () => {
     flyTo(state.home, state.homeTarget, 900);
+  });
+
+  const posterBtn = $('poster-btn');
+  if (posterBtn) posterBtn.addEventListener('click', () => {
+    const url = new URL(location.href);
+    url.searchParams.set('poster', '1');
+    url.searchParams.set('theme', 'paper');
+    window.open(url.toString(), '_blank', 'noopener');
   });
 
   /* picking */
@@ -547,7 +659,7 @@ function onResize() {
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
-  if (state.buildings.length) state.home = computeHome();
+  if (state.buildings.length && !POSTER) state.home = computeHome();
 }
 
 window.addEventListener('resize', onResize);

@@ -4,22 +4,24 @@
 
 # gitropolis
 
-**Your git repository, as a city you can fly through.**
+**A repository, as a city.**
 
 [![check](https://github.com/csjad/gitropolis/actions/workflows/check.yml/badge.svg)](https://github.com/csjad/gitropolis/actions/workflows/check.yml)
 ![python](https://img.shields.io/badge/python-3.10%2B-4d7ea8)
 ![dependencies](https://img.shields.io/badge/dependencies-none-6a6e75)
-![license](https://img.shields.io/badge/license-MIT-e0a75e)
+![license](https://img.shields.io/badge/license-MIT-b06a3a)
 
 </div>
 
-Every file becomes a building. Height is lines of code. Colour is the language, and each top-level directory turns into a district. Drag the timeline and the city builds itself commit by commit — you are watching the repository's history grow.
+Every file becomes a building. Height is lines of code, colour is the language, each top-level directory is a district. Drag the timeline and the city builds itself, commit by commit, from the first day to today.
+
+The result is not a dashboard. It is a portrait: a way to see where a codebase actually puts its weight, at a glance, without reading a single number.
 
 ![gitropolis](docs/screenshots/hero.png)
 
 ## Live demo
 
-**[csjad.github.io/gitropolis/demo](https://csjad.github.io/gitropolis/demo/)** — drag to orbit, scroll to zoom, click a building.
+**[csjad.github.io/gitropolis/demo](https://csjad.github.io/gitropolis/demo/)** — drag to orbit, scroll to zoom, click a building. Press `Poster` for the print view.
 
 ```bash
 git clone https://github.com/csjad/gitropolis
@@ -27,7 +29,7 @@ cd gitropolis
 python -m gitropolis serve /path/to/your/repo
 ```
 
-That is the whole install. Python 3.10+, git, and no third-party packages — Three.js is vendored, nothing is fetched at runtime, and it works offline. `serve` builds the city into a temp folder, starts a local server and opens your browser.
+Python 3.10+, git, and no third-party packages. Three.js is vendored, nothing is fetched at runtime, and it works offline. `serve` builds the city into a temp folder, starts a local server and opens the browser.
 
 To keep a copy:
 
@@ -35,6 +37,22 @@ To keep a copy:
 python -m gitropolis build /path/to/your/repo -o city
 # open city/index.html
 ```
+
+## The print view
+
+Add `?poster=1` to any city and the interface drops away: warm paper, a long shadow, the repository name in a serif, the numbers in monospace, and a hairline frame. It is the image meant for a README, a talk slide or a release post.
+
+```text
+index.html?poster=1
+index.html?poster=1&caption=twenty thousand lines, one file
+index.html?poster=1&theme=night
+```
+
+`caption` replaces the line in the bottom-left corner. `theme=night` gives the dark version. Everything is rendered in the browser, so the poster is a screenshot or a print-to-PDF away.
+
+![details](docs/screenshots/detail.png)
+
+Click any building for its path, lines, commits, churn, first and last change, and last author. Search (`/`) finds a file by path, and clicking a result flies the camera to it.
 
 ## Watch it grow
 
@@ -53,12 +71,6 @@ Buildings appear on the date their file was first committed. The play button rep
 | district | top-level directory |
 | street | gap between directories |
 | timeline | when the file was first committed |
-
-Click any building for its path, lines, commits, churn, first and last change, and last author.
-
-![details](docs/screenshots/detail.png)
-
-Search (`/`) finds a file by path, and clicking a result flies the camera to it. `Esc` closes the panel. The timeline is draggable; the play button animates it.
 
 ## A bigger city
 
@@ -88,10 +100,15 @@ Options: `-o/--out` output directory, `-p/--port` port, `--no-open`.
 
 ## Limitations
 
+- The city is a portrait, not an analysis. Height is size, not importance, and neighbours are neighbours in the folder tree, not necessarily coupled.
 - The city reflects the **working tree**, so uncommitted and untracked-but-not-ignored files are included.
 - Submodules are not followed.
 - Analysis is linear in commits × changed files. Repos above ~15k files take a minute; the viewer itself stays smooth.
 - Binary files are drawn but have no line count.
+
+## Send me a repository
+
+I am collecting portraits. Open an [issue](https://github.com/csjad/gitropolis/issues/new/choose) with a public repository URL and I will render it and post the ones that look interesting. Private repositories work too — the build is local and `city.json` only contains paths, line counts and commit metadata.
 
 ## Development
 
@@ -105,9 +122,10 @@ Layout lives in `gitropolis/layout.py`, history parsing in `gitropolis/gitlog.py
 
 ## 中文
 
-把你的 Git 仓库变成一座可以飞进去的城市：每个文件是一栋楼，楼高是代码行数，颜色是语言，顶层目录是街区。拖动时间轴，城市会按提交历史一栋栋长出来。纯 Python 标准库实现，零依赖，`python -m gitropolis serve <仓库路径>` 即可。
+把你的 Git 仓库变成一张肖像，而不是一张报表：每个文件是一栋楼，楼高是代码行数，颜色是语言，顶层目录是街区。拖动时间轴，城市会按提交历史一栋栋长出来。
+
+在地址后面加 `?poster=1` 就是印刷视图：暖白纸面、长阴影、衬线标题、等宽数字，适合放进 README 或演讲幻灯片。纯 Python 标准库，零依赖，`python -m gitropolis serve <仓库路径>` 即可。
 
 ## License
 
 MIT
-
